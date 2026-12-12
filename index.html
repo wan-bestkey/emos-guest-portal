@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101010">
+  <title>One More Memory | EMOS</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #101010;
+      color: #f5f1e8;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 24px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #373027;
+    }
+
+    .brand {
+      color: #d6b36a;
+      font-weight: bold;
+      letter-spacing: 3px;
+      font-size: 22px;
+    }
+
+    .brand span {
+      display: block;
+      color: #aaa;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .powered {
+      color: #aaa;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 75px 22px;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .eyebrow {
+      color: #d6b36a;
+      letter-spacing: 4px;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(42px, 8vw, 76px);
+      line-height: 1.05;
+      font-weight: normal;
+      color: #f5f1e8;
+    }
+
+    h1 span {
+      color: #d6b36a;
+      font-style: italic;
+    }
+
+    .description {
+      color: #bcb8ae;
+      max-width: 560px;
+      margin: 22px auto;
+      font-size: 15px;
+    }
+
+    .event-status {
+      display: inline-block;
+      border: 1px solid #8d713d;
+      color: #d6b36a;
+      padding: 9px 18px;
+      margin-top: 12px;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    .form-card {
+      background: #191919;
+      border: 1px solid #39332a;
+      padding: 32px;
+      border-radius: 8px;
+    }
+
+    .form-card h2 {
+      font-family: Georgia, serif;
+      font-size: 27px;
+      font-weight: normal;
+      margin-bottom: 8px;
+    }
+
+    .form-card > p {
+      color: #aaa;
+      font-size: 13px;
+      margin-bottom: 26px;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 7px;
+      color: #ded8ca;
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      background: #101010;
+      color: #f5f1e8;
+      border: 1px solid #514735;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: 1px solid #d6b36a;
+    }
+
+    .notice {
+      margin-top: 22px;
+      padding: 15px;
+      border-left: 3px solid #d6b36a;
+      background: #242018;
+      color: #c9c1b1;
+      font-size: 13px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 24px;
+      background: #756039;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 15px;
+      border-top: 1px solid #373027;
+      color: #888;
+      font-size: 12px;
+    }
+
+    footer strong {
+      color: #d6b36a;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 18px;
+      }
+
+      .form-card {
+        padding: 22px;
+      }
+
+      main {
+        padding-top: 55px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      EMOS
+      <span>EVENT MANAGEMENT</span>
+    </div>
+
+    <div class="powered">
+      POWERED BY<br>
+      THE YEAR GROUP SOCIAL
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow">A CELEBRATION OF CONNECTION</div>
+
+      <h1>
+        One More<br>
+        <span>Memory.</span>
+      </h1>
+
+      <p class="description">
+        Beyond the classroom, beyond the years.
+        One more opportunity to reconnect, celebrate
+        our journey, share memories and create new ones.
+      </p>
+
+      <div class="event-status">
+        EVENT DETAILS COMING SOON
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Your next chapter starts here.</h2>
+
+      <p>
+        Our official guest registration and ticketing
+        portal is being prepared.
+      </p>
+
+      <form>
+        <label for="fullname">Full name</label>
+        <input
+          type="text"
+          id="fullname"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          required
+        >
+
+        <label for="phone">WhatsApp number</label>
+        <input
+          type="tel"
+          id="phone"
+          placeholder="e.g. 024XXXXXXX"
+          autocomplete="tel"
+          required
+        >
+
+        <label for="email">Email address</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Enter your email address"
+          autocomplete="email"
+        >
+
+        <label for="ticket">Ticket category</label>
+        <select id="ticket" disabled>
+          <option>Ticket categories will be announced</option>
+        </select>
+
+        <div class="notice">
+          Registration and secure Paystack checkout
+          will open once the event details and ticket
+          categories have been confirmed.
+        </div>
+
+        <button type="button" disabled>
+          REGISTRATION OPENING SOON
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <strong>EMOS</strong> · Creating experiences.
+    Connecting people. Building memories.
+  </footer>
+
+</body>
+</html>
