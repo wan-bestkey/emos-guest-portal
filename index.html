@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101010">
+  <meta name="description" content="Official guest registration portal for One More Memory by EMOS.">
   <title>One More Memory | EMOS</title>
 
   <style>
@@ -123,7 +124,7 @@
       font-size: 13px;
     }
 
-    input, select {
+    input {
       width: 100%;
       padding: 14px;
       background: #101010;
@@ -133,8 +134,30 @@
       font-size: 14px;
     }
 
-    input:focus, select:focus {
+    input:focus {
       outline: 1px solid #d6b36a;
+    }
+
+    .consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-top: 24px;
+      color: #c9c1b1;
+      font-size: 13px;
+    }
+
+    .consent input {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      flex-shrink: 0;
+      accent-color: #d6b36a;
+    }
+
+    .consent label {
+      margin: 0;
+      cursor: pointer;
     }
 
     .notice {
@@ -156,8 +179,49 @@
       border-radius: 4px;
       font-weight: bold;
       letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background: #96794a;
+    }
+
+    button:disabled {
       cursor: not-allowed;
-      opacity: 0.7;
+      opacity: 0.6;
+    }
+
+    .message {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 4px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .message.success {
+      display: block;
+      background: #17271c;
+      border: 1px solid #456d4d;
+      color: #b8e0bd;
+    }
+
+    .message.error {
+      display: block;
+      background: #2a1919;
+      border: 1px solid #754343;
+      color: #f0baba;
+    }
+
+    .registration-id {
+      display: block;
+      margin-top: 10px;
+      color: #d6b36a;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 1px;
     }
 
     footer {
@@ -226,17 +290,20 @@
       <h2>Your next chapter starts here.</h2>
 
       <p>
-        Our official guest registration and ticketing
-        portal is being prepared.
+        Register your interest through the official
+        EMOS guest registration portal.
       </p>
 
-      <form>
+      <form id="registrationForm">
+
         <label for="fullname">Full name</label>
         <input
           type="text"
           id="fullname"
+          name="fullName"
           placeholder="Enter your full name"
           autocomplete="name"
+          minlength="2"
           required
         >
 
@@ -244,7 +311,8 @@
         <input
           type="tel"
           id="phone"
-          placeholder="e.g. 024XXXXXXX"
+          name="phone"
+          placeholder="e.g. 024XXXXXXX or +23324XXXXXXX"
           autocomplete="tel"
           required
         >
@@ -253,24 +321,44 @@
         <input
           type="email"
           id="email"
+          name="email"
           placeholder="Enter your email address"
           autocomplete="email"
+          required
         >
 
-        <label for="ticket">Ticket category</label>
-        <select id="ticket" disabled>
-          <option>Ticket categories will be announced</option>
-        </select>
+        <div class="consent">
+          <input
+            type="checkbox"
+            id="whatsappConsent"
+            name="whatsappConsent"
+            required
+          >
 
-        <div class="notice">
-          Registration and secure Paystack checkout
-          will open once the event details and ticket
-          categories have been confirmed.
+          <label for="whatsappConsent">
+            I agree to receive event updates and important
+            communication from EMOS via WhatsApp.
+          </label>
         </div>
 
-        <button type="button" disabled>
-          REGISTRATION OPENING SOON
+        <div class="notice">
+          Your registration details will be securely
+          submitted to EMOS. Ticket categories, event
+          details and payment arrangements will be
+          announced separately.
+        </div>
+
+        <button type="submit" id="submitButton">
+          COMPLETE REGISTRATION
         </button>
+
+        <div
+          id="responseMessage"
+          class="message"
+          role="status"
+          aria-live="polite"
+        ></div>
+
       </form>
     </section>
   </main>
@@ -279,6 +367,93 @@
     <strong>EMOS</strong> · Creating experiences.
     Connecting people. Building memories.
   </footer>
+
+  <script>
+    const API_URL =
+      "https://year-group-social-api.vwayne832.workers.dev/register";
+
+    const form = document.getElementById("registrationForm");
+    const submitButton = document.getElementById("submitButton");
+    const responseMessage = document.getElementById("responseMessage");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      if (!form.reportValidity()) {
+        return;
+      }
+
+      const fullName =
+        document.getElementById("fullname").value.trim();
+
+      const phone =
+        document.getElementById("phone").value.trim();
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const whatsappConsent =
+        document.getElementById("whatsappConsent").checked;
+
+      const payload = {
+        action: "register",
+        fullName: fullName,
+        phone: phone,
+        email: email,
+        whatsappConsent: whatsappConsent ? "Yes" : "No"
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = "SUBMITTING REGISTRATION...";
+
+      responseMessage.className = "message";
+      responseMessage.textContent = "";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+          throw new Error(
+            result.message || "Registration could not be completed."
+          );
+        }
+
+        responseMessage.className = "message success";
+
+        responseMessage.textContent =
+          result.message || "Your registration was successful.";
+
+        if (result.registrationID) {
+          const id = document.createElement("span");
+          id.className = "registration-id";
+          id.textContent = result.registrationID;
+          responseMessage.appendChild(id);
+        }
+
+        form.reset();
+
+        submitButton.textContent = "REGISTRATION SUCCESSFUL";
+
+      } catch (error) {
+        responseMessage.className = "message error";
+
+        responseMessage.textContent =
+          error.message ||
+          "Unable to connect. Please try again later.";
+
+        submitButton.disabled = false;
+        submitButton.textContent = "TRY AGAIN";
+      }
+    });
+  </script>
 
 </body>
 </html>
