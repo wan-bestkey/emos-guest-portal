@@ -340,7 +340,13 @@
             communication from EMOS via WhatsApp.
           </label>
         </div>
-
+<div
+  class="cf-turnstile"
+  data-sitekey="0x4AAAAAAHJyWuAIiFul8jNd"
+  data-callback="onTurnstileSuccess"
+  data-expired-callback="onTurnstileExpired"
+  data-error-callback="onTurnstileExpired">
+</div>
         <div class="notice">
           Your registration details will be securely
           submitted to EMOS. Ticket categories, event
@@ -371,7 +377,15 @@
   <script>
     const API_URL =
       "https://year-group-social-api.vwayne832.workers.dev/register";
+let turnstileToken = "";
 
+window.onTurnstileSuccess = function(token) {
+  turnstileToken = token;
+};
+
+window.onTurnstileExpired = function() {
+  turnstileToken = "";
+};
     const form = document.getElementById("registrationForm");
     const submitButton = document.getElementById("submitButton");
     const responseMessage = document.getElementById("responseMessage");
@@ -395,13 +409,21 @@
       const whatsappConsent =
         document.getElementById("whatsappConsent").checked;
 
-      const payload = {
-        action: "register",
-        fullName: fullName,
-        phone: phone,
-        email: email,
-        whatsappConsent: whatsappConsent ? "Yes" : "No"
-      };
+      if (!turnstileToken) {
+  responseMessage.className = "message error";
+  responseMessage.textContent =
+    "Please complete the security verification.";
+  return;
+}
+
+const payload = {
+  action: "register",
+  fullName: fullName,
+  phone: phone,
+  email: email,
+  whatsappConsent: whatsappConsent ? "Yes" : "No",
+  turnstileToken: turnstileToken
+};
 
       submitButton.disabled = true;
       submitButton.textContent = "SUBMITTING REGISTRATION...";
@@ -443,17 +465,28 @@
         submitButton.textContent = "REGISTRATION SUCCESSFUL";
 
       } catch (error) {
-        responseMessage.className = "message error";
+  responseMessage.className = "message error";
 
-        responseMessage.textContent =
-          error.message ||
-          "Unable to connect. Please try again later.";
+  responseMessage.textContent =
+    error.message ||
+    "Unable to connect. Please try again later.";
 
-        submitButton.disabled = false;
-        submitButton.textContent = "TRY AGAIN";
-      }
+  submitButton.disabled = false;
+  submitButton.textContent = "TRY AGAIN";
+
+} finally {
+  turnstileToken = "";
+
+  if (window.turnstile) {
+    window.turnstile.reset();
+  }
+}
     });
   </script>
-
+<script
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  async
+  defer>
+</script>
 </body>
 </html>
