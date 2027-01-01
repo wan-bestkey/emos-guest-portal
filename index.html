@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -192,6 +192,11 @@
       opacity: 0.6;
     }
 
+    .payment-button {
+      background: #b28d4c;
+      color: #101010;
+    }
+
     .message {
       display: none;
       margin-top: 20px;
@@ -213,6 +218,13 @@
       background: #2a1919;
       border: 1px solid #754343;
       color: #f0baba;
+    }
+
+    .message.info {
+      display: block;
+      background: #242018;
+      border: 1px solid #8d713d;
+      color: #e3d2aa;
     }
 
     .registration-id {
@@ -262,7 +274,7 @@
 
     <div class="powered">
       POWERED BY<br>
-      THE YEAR GROUP SOCIAL
+      EMOS
     </div>
   </header>
 
@@ -340,18 +352,20 @@
             communication from EMOS via WhatsApp.
           </label>
         </div>
-<div
-  class="cf-turnstile"
-  data-sitekey="0x4AAAAAAHJyWuAIiFul8jNd"
-  data-callback="onTurnstileSuccess"
-  data-expired-callback="onTurnstileExpired"
-  data-error-callback="onTurnstileExpired">
-</div>
+
+        <div
+          class="cf-turnstile"
+          data-sitekey="0x4AAAAAAHJyWuAIiFul8jNd"
+          data-callback="onTurnstileSuccess"
+          data-expired-callback="onTurnstileExpired"
+          data-error-callback="onTurnstileExpired">
+        </div>
+
         <div class="notice">
-          Your registration details will be securely
-          submitted to EMOS. Ticket categories, event
-          details and payment arrangements will be
-          announced separately.
+          Registration is required before ticket payment.
+          The ticket payment amount is GH₵270.
+          Your ticket is not confirmed until payment
+          has been successfully verified.
         </div>
 
         <button type="submit" id="submitButton">
@@ -362,8 +376,16 @@
           id="responseMessage"
           class="message"
           role="status"
-          aria-live="polite"
-        ></div>
+          aria-live="polite">
+        </div>
+
+        <button
+          type="button"
+          id="payButton"
+          class="payment-button"
+          hidden>
+          PAY GH₵270
+        </button>
 
       </form>
     </section>
@@ -375,20 +397,53 @@
   </footer>
 
   <script>
-    const API_URL =
-      "https://year-group-social-api.vwayne832.workers.dev/register";
-let turnstileToken = "";
+    const API_BASE =
+      "https://year-group-social-api.vwayne832.workers.dev";
 
-window.onTurnstileSuccess = function(token) {
-  turnstileToken = token;
-};
+    const REGISTER_URL = API_BASE + "/register";
+    const INITIALIZE_PAYMENT_URL =
+      API_BASE + "/initialize-payment";
+    const VERIFY_PAYMENT_URL =
+      API_BASE + "/verify-payment";
 
-window.onTurnstileExpired = function() {
-  turnstileToken = "";
-};
-    const form = document.getElementById("registrationForm");
-    const submitButton = document.getElementById("submitButton");
-    const responseMessage = document.getElementById("responseMessage");
+    const TICKET_AMOUNT = 270;
+
+    let turnstileToken = "";
+    let currentRegistrationID = "";
+    let currentEmail = "";
+    let verificationInProgress = false;
+
+    window.onTurnstileSuccess = function(token) {
+      turnstileToken = token;
+    };
+
+    window.onTurnstileExpired = function() {
+      turnstileToken = "";
+    };
+
+    const form =
+      document.getElementById("registrationForm");
+
+    const submitButton =
+      document.getElementById("submitButton");
+
+    const responseMessage =
+      document.getElementById("responseMessage");
+
+    const payButton =
+      document.getElementById("payButton");
+
+    function showMessage(message, type) {
+      responseMessage.className = "message " + type;
+      responseMessage.textContent = message;
+    }
+
+    function showRegistrationID(registrationID) {
+      const id = document.createElement("span");
+      id.className = "registration-id";
+      id.textContent = registrationID;
+      responseMessage.appendChild(id);
+    }
 
     form.addEventListener("submit", async function(event) {
       event.preventDefault();
@@ -410,29 +465,32 @@ window.onTurnstileExpired = function() {
         document.getElementById("whatsappConsent").checked;
 
       if (!turnstileToken) {
-  responseMessage.className = "message error";
-  responseMessage.textContent =
-    "Please complete the security verification.";
-  return;
-}
+        showMessage(
+          "Please complete the security verification.",
+          "error"
+        );
+        return;
+      }
 
-const payload = {
-  action: "register",
-  fullName: fullName,
-  phone: phone,
-  email: email,
-  whatsappConsent: whatsappConsent ? "Yes" : "No",
-  turnstileToken: turnstileToken
-};
+      const payload = {
+        action: "register",
+        fullName: fullName,
+        phone: phone,
+        email: email,
+        whatsappConsent: whatsappConsent ? "Yes" : "No",
+        turnstileToken: turnstileToken
+      };
 
       submitButton.disabled = true;
-      submitButton.textContent = "SUBMITTING REGISTRATION...";
+      submitButton.textContent =
+        "SUBMITTING REGISTRATION...";
 
-      responseMessage.className = "message";
-      responseMessage.textContent = "";
+      payButton.hidden = true;
+
+      showMessage("Submitting your registration...", "info");
 
       try {
-        const response = await fetch(API_URL, {
+        const response = await fetch(REGISTER_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -444,49 +502,206 @@ const payload = {
 
         if (!response.ok || result.success !== true) {
           throw new Error(
-            result.message || "Registration could not be completed."
+            result.message ||
+            "Registration could not be completed."
           );
         }
 
-        responseMessage.className = "message success";
-
-        responseMessage.textContent =
-          result.message || "Your registration was successful.";
-
-        if (result.registrationID) {
-          const id = document.createElement("span");
-          id.className = "registration-id";
-          id.textContent = result.registrationID;
-          responseMessage.appendChild(id);
+        if (!result.registrationID) {
+          throw new Error(
+            "Registration succeeded, but no registration ID was returned. Please contact EMOS before attempting another registration."
+          );
         }
+
+        currentRegistrationID = result.registrationID;
+        currentEmail = email;
+
+        showMessage(
+          result.message ||
+          "Your registration was successful.",
+          "success"
+        );
+
+        showRegistrationID(currentRegistrationID);
 
         form.reset();
 
-        submitButton.textContent = "REGISTRATION SUCCESSFUL";
+        submitButton.textContent =
+          "REGISTRATION SUCCESSFUL";
+
+        payButton.hidden = false;
+        payButton.disabled = false;
+        payButton.textContent =
+          "PAY GH₵" + TICKET_AMOUNT;
 
       } catch (error) {
-  responseMessage.className = "message error";
+        showMessage(
+          error.message ||
+          "Unable to connect. Please try again later.",
+          "error"
+        );
 
-  responseMessage.textContent =
-    error.message ||
-    "Unable to connect. Please try again later.";
+        submitButton.disabled = false;
+        submitButton.textContent = "TRY AGAIN";
 
-  submitButton.disabled = false;
-  submitButton.textContent = "TRY AGAIN";
+      } finally {
+        turnstileToken = "";
 
-} finally {
-  turnstileToken = "";
-
-  if (window.turnstile) {
-    window.turnstile.reset();
-  }
-}
+        if (window.turnstile) {
+          window.turnstile.reset();
+        }
+      }
     });
+
+    payButton.addEventListener("click", async function() {
+      if (!currentRegistrationID || !currentEmail) {
+        showMessage(
+          "Registration details are unavailable. Please contact EMOS before attempting payment.",
+          "error"
+        );
+        return;
+      }
+
+      payButton.disabled = true;
+      payButton.textContent = "CONNECTING TO PAYSTACK...";
+
+      showMessage(
+        "Preparing your secure payment...",
+        "info"
+      );
+
+      try {
+        const response = await fetch(
+          INITIALIZE_PAYMENT_URL,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              registrationID: currentRegistrationID,
+              email: currentEmail
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (
+          !response.ok ||
+          result.success !== true ||
+          !result.authorization_url
+        ) {
+          throw new Error(
+            result.message ||
+            "Payment could not be initialized."
+          );
+        }
+
+        window.location.href = result.authorization_url;
+
+      } catch (error) {
+        showMessage(
+          error.message ||
+          "Unable to connect to Paystack. Please try again.",
+          "error"
+        );
+
+        payButton.disabled = false;
+        payButton.textContent =
+          "PAY GH₵" + TICKET_AMOUNT;
+      }
+    });
+
+    async function verifyPaystackReturn() {
+      const params =
+        new URLSearchParams(window.location.search);
+
+      const reference =
+        params.get("reference") ||
+        params.get("trxref");
+
+      if (!reference) {
+        return;
+      }
+
+      if (verificationInProgress) {
+        return;
+      }
+
+      verificationInProgress = true;
+
+      payButton.hidden = true;
+
+      showMessage(
+        "Payment return detected. Verifying your transaction securely. Please wait...",
+        "info"
+      );
+
+      try {
+        const response = await fetch(
+          VERIFY_PAYMENT_URL,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              reference: reference
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+          throw new Error(
+            result.message ||
+            "Payment verification was unsuccessful."
+          );
+        }
+
+        showMessage(
+          result.message ||
+          "Your payment has been verified successfully.",
+          "success"
+        );
+
+        if (result.registrationID) {
+          showRegistrationID(result.registrationID);
+        }
+
+        const cleanURL =
+          window.location.pathname +
+          window.location.hash;
+
+        window.history.replaceState(
+          {},
+          document.title,
+          cleanURL
+        );
+
+      } catch (error) {
+        showMessage(
+          "We received your Paystack return, but could not complete payment verification. Do not make another payment yet. Please refresh this page to retry verification or contact EMOS with your payment reference: " +
+          reference +
+          ". Details: " +
+          (error.message || "Verification error."),
+          "error"
+        );
+      } finally {
+        verificationInProgress = false;
+      }
+    }
+
+    verifyPaystackReturn();
   </script>
-<script
-  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-  async
-  defer>
-</script>
+
+  <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer>
+  </script>
+
 </body>
 </html>
